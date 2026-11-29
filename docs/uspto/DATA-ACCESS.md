@@ -112,3 +112,143 @@ No zip was downloaded. File size, record count, and processing time were not mea
 - https://www.uspto.gov/trademarks/maintain — Section 71 windows restated, including the grace-period fee note.
 
 The JAVA maintenance tab (registration date Aug. 04, 1998) shows ordinary deadline Aug. 04, 2028 and grace end Feb. 05, 2029. Feb. 04, 2029 is a Sunday, so the next business day is Feb. 05, 2029. The rules module reproduces those dates. That is a calculation check against one official maintenance screen, not a live API test.
+
+## Addendum (2026-11-28): the legacy TSDR case-status path is gone
+
+A key supplied for live testing was sent as `USPTO-API-KEY` to the exact
+documented URL in `src/lib/uspto/tsdr.ts`
+(`https://tsdrapi.uspto.gov/ts/cd/casestatus/{sn|rn}{id}/info.xml`), for
+several identifiers including the FAQ's own example (`sn78787878`).
+
+Result: every request returned `HTTP 404` with body
+`" BACKEND RESPONSE STATUS: 404"` — including one sent with a garbage
+key. A request with no key at all returned `401` with the "register for
+an API key" notice quoted earlier in this file. In other words: the
+gateway only checks whether an `USPTO-API-KEY` header is *present*
+(any value passes that check); once past it, the backend behind this
+specific path returns 404 for everything. This is consistent with this
+file's earlier note that `developer.uspto.gov/swagger/tsdr-api-v1`
+redirects to `data.uspto.gov/home` — the legacy TSDR case-status path
+documented in the FAQ appears to be retired, not merely gated.
+
+Separately, `https://data.uspto.gov/api/trademark/v1/` answered with
+`400` and the message: *"Please use the api.uspto.gov endpoint as this
+endpoint is intended for the web UI use only."* — confirming
+`api.uspto.gov` is the live base for the ODP platform. A bare probe of
+`https://api.uspto.gov/trademark/v1/` with the same key returned a
+`403 MissingAuthenticationTokenException` from AWS API Gateway, which
+is the gateway's own "no route matches this exact path" response, not a
+key-validity error — so the real ODP trademark-search path is still
+unconfirmed, not disproved.
+
+**Conclusion: do not trust `src/lib/uspto/tsdr.ts`'s current
+`tsdrInfoUrl()` against live traffic.** It is calling a dead endpoint.
+The supplied key may be a valid ODP (`api.uspto.gov`) key rather than a
+TSDR key — the two are managed separately per the original FAQ note
+(`account.uspto.gov/api-manager/` for TSDR vs `data.uspto.gov/apikey`
+for ODP) — but neither its exact validity nor the real ODP
+trademark-record path has been confirmed. Before relying on any lookup
+result from this module, re-derive the current TSDR (or ODP
+equivalent) case-status endpoint from the Network tab of a real browser
+session against `data.uspto.gov`/`tsdr.uspto.gov`, since the Swagger
+pages render via client-side JavaScript and cannot be read by a plain
+HTTP fetch.
+
+## Addendum (2026-11-29): the real TSDR document-retrieval endpoints, and why they 404
+
+Per the task above (retrieve document history / PDFs for a trademark
+application), the TSDR API's **current, real** OpenAPI spec was pulled
+with a JS-rendering browser session (plain HTTP fetch can't load it —
+confirmed again: `developer.uspto.gov/api-catalog/tsdr-data-api` now
+redirects to `data.uspto.gov/home`, which returns `200` with an empty
+body, since it's a client-rendered Angular app). The real spec lives at
+`https://data.uspto.gov/swagger/tsdr-swagger.yaml`, selectable from the
+"Select a definition" dropdown on `https://data.uspto.gov/swagger/index.html`
+as **"TSDR API"**. Server base declared in that spec: `//tsdrapi.uspto.gov/`
+— the same host already in `src/lib/uspto/tsdr.ts`.
+
+**The spec's own banner, verbatim:** *"The TSDR Application Programming
+Interface (API) has limited availability due to system upgrades. We
+anticipate full return to service for all API users by the end of the
+month."* This is USPTO's own stated explanation for exactly the 404s
+documented above and below — not a guess on our part.
+
+Document-relevant paths from that live spec (all under
+`https://tsdrapi.uspto.gov`), none invented:
+
+| Path | Purpose |
+| --- | --- |
+| `GET /ts/cd/casedocs/{caseid}/info` | Metadata (XML) for **all documents** in a case — this is the document list/history |
+| `GET /ts/cd/casedocs/{caseid}/bundle` | Info about one searched document in a case, XML |
+| `GET /ts/cd/casedocs/{caseid}/content.pdf` / `.zip` | All documents in the case, bundled |
+| `GET /ts/cd/casedocs/{caseid}/download.pdf` / `.zip` | Same, as a download |
+| `GET /ts/cd/casedocs/bundle.xml` / `.pdf` / `.zip` | Document bundle via query params |
+| `GET /ts/cd/casedoc/{caseid}/{docid}/info` | Metadata (XML) for **one specific document** |
+| `GET /ts/cd/casedoc/{caseid}/{docid}/content.pdf` / `.zip` | Content of one specific document |
+| `GET /ts/cd/casedoc/{caseid}/{docid}/download.pdf` / `.zip` | Same, as a download |
+| `GET /ts/cd/casedoc/{caseid}/{docid}/{pageid}/media` | One page of a document, native format |
+| `GET /ts/cd/casestatus/{caseid}/info` | Trademark bibliographic data (ST96 XML) — not documents, but the usual "case status" call |
+
+Auth: `USPTO-API-KEY` header (confirmed from the same spec and the
+public FAQ — same header already used in `tsdr.ts` and the Apify-era
+`.env.local` key).
+
+**Tested against serial 90719634 (BRIGHT SPARK) with the real key,
+2026-11-29:**
+
+```
+GET /ts/cd/casedocs/sn90719634/info   → 404 " BACKEND RESPONSE STATUS: 404"
+GET /ts/cd/casedocs/sn90719634/bundle → 404 " BACKEND RESPONSE STATUS: 404"
+GET /ts/cd/casestatus/sn90719634/info → 404 " BACKEND RESPONSE STATUS: 404"
+GET /ts/cd/casestatus/sn90719634/v1/info → 404 " BACKEND RESPONSE STATUS: 404"
+```
+
+Same generic gateway 404 as every path tested in the prior addendum —
+now against the *current, confirmed-correct* paths, not just the old
+FAQ guess. Combined with the spec's own "limited availability" banner,
+this is conclusive: **the TSDR document API is a real, correctly
+identified endpoint that is currently down USPTO-side**, not a wrong
+URL or bad key on our end.
+
+**What this means for the `/uspto` page's planned document viewer:**
+Do not implement it against fabricated/sample document data. The
+correct integration (once USPTO restores service) is:
+1. `GET /ts/cd/casedocs/sn{serial}/info` → parse the XML document list
+   (name, type, date, docid) for the detail panel's document table.
+2. For each docid the user wants, `GET /ts/cd/casedoc/sn{serial}/{docid}/content.pdf`
+   to serve/download that specific document.
+Build this against a real response once the outage clears — re-test
+the two calls above first. Until then, the document section of any
+UI should show an honest "USPTO's document API is temporarily
+unavailable (their own status, as of 2026-11-29)" state, not a document
+list.
+
+## Addendum (2026-11-29, continued): human TSDR site vs. the API, and the activation plan
+
+Checked live in a JS-rendering browser against `https://tsdr.uspto.gov/#caseNumber=90719634&caseType=SERIAL_NO&searchType=statusSearch`, independently of the `tsdrapi.uspto.gov` API covered above.
+
+### 1. Does the TSDR *website* show/download documents for serial 90719634 right now?
+
+Yes, partially. The STATUS tab loads normally and confirms the record (BRIGHT SPARK, reg. 7043962, registered May 2, 2023). Clicking the DOCUMENTS tab loads a real 18-row document list for this case — Registration Certificate, Notice of Registration, Statement of Use, Specimen, Drawing, TEAS Plus New Application, etc., each with a create/mail date and format (PDF/XML/JPEG/MULTI). This confirms the document inventory itself is intact and the outage is specific to the public `tsdrapi.uspto.gov` REST API, not to USPTO's document records.
+
+Each row is a real link, not a dead one, e.g.:
+```
+https://tsdr.uspto.gov/documentviewer?caseId=sn90719634&docId=ORC20230416091056&linkId=1
+```
+Opening it does **not** return a PDF. It redirects to `https://tsdr.uspto.gov/documentviewer/captcha?returnUrl=...` — a CAPTCHA gate ("TSDR — Verify Access"). Per this project's standing rule and the instruction not to implement unverified workarounds, that CAPTCHA was left untouched; solving or scripting past it is bot-detection evasion and out of scope, not attempted.
+
+**Conclusion:** a human can browse to the DOCUMENTS tab, read the list, click a document, solve the CAPTCHA by hand, and download the PDF. There is no unauthenticated, scriptable path through `documentviewer` — it is gated the same way for every caller, API key or not. This is a second, independent confirmation that there is currently no programmatic way to fetch individual TSDR documents; it is not limited to the REST API being down.
+
+### 2. Any alternative official method while the API has limited availability?
+
+None found that is both official and programmatic:
+- The `tsdrapi.uspto.gov` legacy REST endpoints (`/ts/cd/casedocs/...`, `/ts/cd/casedoc/.../content.pdf`) — down, per the earlier addendum.
+- USPTO's modern Open Data Portal (`api.uspto.gov`) — has no general trademark-document-retrieval API; confirmed earlier in this file.
+- The TSDR website's own `documentviewer` — gated by a CAPTCHA for every request, not just automated ones; not scriptable without bypassing bot-detection, which is out of scope.
+- The TSDR "Download"/"Print Preview" buttons on the STATUS tab only export the case *status* summary as a PDF, not the underlying documents.
+
+So: no alternative exists right now that doesn't require either the broken API or a human solving a CAPTCHA by hand.
+
+### 3. Integration prepared, not activated
+
+The `/uspto` page and the `/api/uspto/apify-search` route are unchanged — this research did not touch them. The planned document-retrieval route is written up only as a plan (see above): `GET /ts/cd/casedocs/sn{serial}/info` for the list, then `GET /ts/cd/casedoc/sn{serial}/{docid}/content.pdf` per document, both using the existing `USPTO_TSDR_API_KEY` env var already in `.env.local`/`.env.example`. When USPTO restores the API, that route can be added as a new, separate endpoint (e.g. `/api/uspto/tsdr-documents`) called only when a user expands a trademark's detail card — it would not need to change the Apify route or its input/output shape at all, since it keys off `serialNumber`, a field the Apify actor already returns. Until that endpoint exists, the detail panel should show "Document retrieval temporarily unavailable — USPTO's own system upgrade" rather than any document list.
