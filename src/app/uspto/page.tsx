@@ -174,7 +174,7 @@ export default function USPTOPage() {
       const res = await fetch("/api/uspto/apify-search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ operation: "search", searchTerms: [trimmed], maxItems: 100 }),
+        body: JSON.stringify({ operation: "search", searchTerms: [trimmed], exactMatch: true, maxItems: 5 }),
       });
       const body = (await res.json()) as ApifySearchResponse;
       if ("error" in body) {
