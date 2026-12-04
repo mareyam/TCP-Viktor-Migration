@@ -53,9 +53,16 @@ export default async function BlogPostPage({
           {post.title}
         </h1>
         <p className="mt-2 text-sm text-brand-dark/70">{post.date}</p>
-        <div className="mt-6 whitespace-pre-wrap text-brand-dark">
-          {post.content}
-        </div>
+        {post.format === "html" ? (
+          <div
+            className="post-body mt-6 text-brand-dark"
+            dangerouslySetInnerHTML={{ __html: post.content }}
+          />
+        ) : (
+          <div className="mt-6 whitespace-pre-wrap text-brand-dark">
+            {post.content}
+          </div>
+        )}
       </article>
     </Section>
   );

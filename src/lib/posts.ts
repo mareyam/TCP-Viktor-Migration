@@ -10,6 +10,8 @@ export type PostFrontmatter = {
   date: string;
   slug: string;
   image?: string;
+  /** "html" = body is trusted HTML migrated from WordPress. */
+  format?: "html" | "text";
 };
 
 export type Post = PostFrontmatter & {
