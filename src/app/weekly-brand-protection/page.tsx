@@ -21,9 +21,7 @@ const CHANNELS = [
   "TikTok",
   "Facebook",
   "YouTube",
-  "Google Ads",
-  "Meta Ads",
-  "1,000+ Domains",
+  "Lookalike Domains",
   "Open Web",
 ];
 

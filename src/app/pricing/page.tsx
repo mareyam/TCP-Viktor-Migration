@@ -19,7 +19,6 @@ const TRUST_POINTS = [
   "No setup fees, ever",
   "Cancel anytime",
   "2-hour response guarantee",
-  "SOC 2 compliant",
 ];
 
 const FAQS = [
@@ -126,7 +125,7 @@ export default function PricingPage() {
               <li>✓ Immediate alerts for urgent threats, same day</li>
               <li>✓ Amazon, Etsy, eBay, TikTok Shop, Temu</li>
               <li>✓ Instagram, TikTok, Facebook, X, YouTube</li>
-              <li>✓ 1,000+ domain extensions, daily scan</li>
+              <li>✓ Lookalike and typosquat domain checks</li>
               <li>✓ Image &amp; copyright content monitoring</li>
               <li>✓ Ready-to-use enforcement templates</li>
             </ul>

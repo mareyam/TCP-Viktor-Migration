@@ -9,7 +9,6 @@ import ComparisonBars from "@/components/ComparisonBars";
 import FeatureCardsGrid from "@/components/FeatureCardsGrid";
 import HowItWorksSteps from "@/components/HowItWorksSteps";
 import ScanSection from "@/components/ScanSection";
-import Testimonials from "@/components/Testimonials";
 import TeamSection from "@/components/TeamSection";
 
 export const metadata: Metadata = pageMetadata({
@@ -129,11 +128,16 @@ export default function HomePage() {
       </Section>
 
       <Section>
-        <h2 className="text-center font-heading text-3xl font-bold text-brand-dark">
-          Trusted by brand owners who&apos;d rather not think about this
-        </h2>
-        <div className="mt-10">
-          <Testimonials />
+        <div className="text-center">
+          <h2 className="font-heading text-3xl font-bold text-brand-dark">
+            Join our beta
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-brand-dark">
+            Be one of the first brand owners to try TCP and help shape it.
+          </p>
+          <div className="mt-8">
+            <Button href="/get-started/">Join our beta →</Button>
+          </div>
         </div>
       </Section>
 

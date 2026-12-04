@@ -36,8 +36,8 @@ const COPY_METHODS = [
   {
     title: "Stolen content & domain squatting",
     detail:
-      "Your images, copy, and brand assets reused without permission on competitor sites and in AI training sets, plus your brand name registered as a domain before you need it.",
-    tags: "1,000+ domains · open web · AI datasets",
+      "Your images, copy, and brand assets reused without permission on competitor sites, plus your brand name registered as a domain before you need it.",
+    tags: "Lookalike domains · open web",
   },
 ];
 
@@ -45,9 +45,8 @@ const COVERAGE = [
   { title: "Websites", detail: "Fake stores, copycat sites, lookalike domains", cadence: "Weekly scan" },
   { title: "Marketplaces", detail: "Amazon, Etsy, eBay, TikTok Shop, Temu, Walmart", cadence: "7 platforms" },
   { title: "Social media", detail: "Instagram, TikTok, Facebook, X, YouTube", cadence: "7 platforms" },
-  { title: "Domains", detail: ".com, .net, .org, country codes, typosquats", cadence: "1,000+ TLDs, daily" },
+  { title: "Domains", detail: ".com, .net, .org, country codes, typosquats", cadence: "Typosquat checks" },
   { title: "Images & content", detail: "Product photos, logos, ad creatives, video", cadence: "Visual fingerprinting" },
-  { title: "Paid ads", detail: "Google Search, Google Shopping, Meta, TikTok", cadence: "All major ad networks" },
 ];
 
 const OUTCOMES = [
@@ -119,7 +118,7 @@ const FAQS = [
   {
     question: "How is this different from Amazon Brand Registry?",
     answer:
-      "Brand Registry only covers Amazon. We monitor marketplaces, social platforms, domains, paid ads, and the open web, all in one place, with a recommendation on every alert.",
+      "Brand Registry only covers Amazon. We monitor marketplaces, social platforms, domains, and the open web, all in one place, with a recommendation on every alert.",
   },
   {
     question: "How quickly do you respond to urgent threats?",
@@ -333,7 +332,7 @@ export default function BrandOwnersPage() {
               <li>— Global platform monitoring</li>
               <li>— Amazon, Etsy, eBay, TikTok Shop, Temu monitoring</li>
               <li>— Instagram, TikTok, Facebook, X, YouTube watch</li>
-              <li>— 1,000+ domains scanned daily</li>
+              <li>— Lookalike and typosquat domain checks</li>
               <li>— Image and copyright content monitoring</li>
               <li>— Plain-English verdict on every alert</li>
               <li>— Active enforcement on your behalf, included</li>

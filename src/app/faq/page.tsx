@@ -24,7 +24,7 @@ const FAQS = [
   {
     question: "What sources do you monitor?",
     answer:
-      "Major marketplaces, social platforms, domain registries, paid ad networks, and the open web, all checked on a regular schedule.",
+      "Major marketplaces, social platforms, domains, and the open web, all checked on a regular schedule.",
   },
   {
     question: "How quickly do I get my first report?",

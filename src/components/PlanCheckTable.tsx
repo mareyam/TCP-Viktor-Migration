@@ -13,9 +13,8 @@ const GROUPS: { title: string; rows: Row[] }[] = [
       { label: "Lookalike websites & fake stores", watch: true, enforce: true },
       { label: "Amazon, Etsy, eBay, TikTok Shop, Temu", watch: true, enforce: true },
       { label: "Instagram, TikTok, Facebook, X, YouTube", watch: true, enforce: true },
-      { label: "1,000+ domain extensions — daily", watch: true, enforce: true },
+      { label: "Lookalike and typosquat domain checks", watch: true, enforce: true },
       { label: "Image & copyright content monitoring", watch: true, enforce: true },
-      { label: "Google & Meta paid ad monitoring", watch: true, enforce: true },
     ],
   },
   {
